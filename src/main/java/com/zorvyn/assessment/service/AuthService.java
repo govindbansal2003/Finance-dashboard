@@ -36,21 +36,17 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        // Check for duplicate username
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new BadRequestException("Username '" + request.getUsername() + "' is already taken");
         }
 
-        // Check for duplicate email
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new BadRequestException("Email '" + request.getEmail() + "' is already registered");
         }
 
-        // Fetch default VIEWER role
         Role viewerRole = roleRepository.findByName(RoleName.VIEWER)
                 .orElseThrow(() -> new RuntimeException("Default role VIEWER not found. Please initialize roles."));
 
-        // Create user entity
         User user = User.builder()
                 .username(request.getUsername())
                 .email(request.getEmail())
@@ -62,7 +58,6 @@ public class AuthService {
 
         userRepository.save(user);
 
-        // Generate JWT token
         String token = jwtUtil.generateToken(user.getUsername(), extractRoleNames(user));
 
         return AuthResponse.builder()
@@ -75,25 +70,21 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        // Check if user exists and is active
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
 
-        // Reject inactive users
         if (user.getStatus() == UserStatus.INACTIVE) {
             throw new UnauthorizedException("Account is deactivated. Please contact an administrator.");
         }
 
-        // Authenticate credentials
         try {
-            Authentication authentication = authenticationManager.authenticate(
+            authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
             );
         } catch (BadCredentialsException e) {
             throw new BadCredentialsException("Invalid username or password");
         }
 
-        // Generate JWT token
         String token = jwtUtil.generateToken(user.getUsername(), extractRoleNames(user));
 
         return AuthResponse.builder()

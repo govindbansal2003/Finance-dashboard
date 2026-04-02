@@ -41,7 +41,6 @@ public class UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", id));
 
         if (request.getEmail() != null && !request.getEmail().isBlank()) {
-            // Check if email is taken by another user
             if (!user.getEmail().equals(request.getEmail()) &&
                     userRepository.existsByEmail(request.getEmail())) {
                 throw new BadRequestException("Email '" + request.getEmail() + "' is already registered");

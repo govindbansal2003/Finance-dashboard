@@ -102,7 +102,7 @@ public class DashboardService {
 
     private Long getOwnershipScopedUserId() {
         if (isAdmin()) {
-            return null; // ADMIN sees all data
+            return null;
         }
         return getCurrentUser().getId();
     }

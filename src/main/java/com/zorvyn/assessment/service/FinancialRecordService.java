@@ -4,7 +4,6 @@ import com.zorvyn.assessment.dto.FinancialRecordRequest;
 import com.zorvyn.assessment.dto.FinancialRecordResponse;
 import com.zorvyn.assessment.entity.FinancialRecord;
 import com.zorvyn.assessment.entity.User;
-import com.zorvyn.assessment.enums.RoleName;
 import com.zorvyn.assessment.enums.TransactionType;
 import com.zorvyn.assessment.exception.BadRequestException;
 import com.zorvyn.assessment.exception.ResourceNotFoundException;
@@ -101,7 +100,6 @@ public class FinancialRecordService {
         FinancialRecord record = financialRecordRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Financial record", "id", id));
 
-        // Soft delete
         record.setDeleted(true);
         financialRecordRepository.save(record);
     }
@@ -114,7 +112,7 @@ public class FinancialRecordService {
      */
     private Long getOwnershipScopedUserId() {
         if (isAdmin()) {
-            return null; // ADMIN sees all records
+            return null;
         }
         return getCurrentUser().getId();
     }
