@@ -17,13 +17,9 @@ import java.util.Optional;
 @Repository
 public interface FinancialRecordRepository extends JpaRepository<FinancialRecord, Long> {
 
-    // ==================== Single Record Queries ====================
-
     Optional<FinancialRecord> findByIdAndDeletedFalse(Long id);
 
     Optional<FinancialRecord> findByIdAndUserIdAndDeletedFalse(Long id, Long userId);
-
-    // ==================== Filtered List Queries ====================
 
     @Query("SELECT fr FROM FinancialRecord fr WHERE fr.deleted = false " +
             "AND (:userId IS NULL OR fr.user.id = :userId) " +
@@ -38,8 +34,6 @@ public interface FinancialRecordRepository extends JpaRepository<FinancialRecord
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate,
             Pageable pageable);
-
-    // ==================== Dashboard Aggregation Queries ====================
 
     @Query("SELECT COALESCE(SUM(fr.amount), 0) FROM FinancialRecord fr " +
             "WHERE fr.deleted = false AND fr.type = :type " +
@@ -59,8 +53,6 @@ public interface FinancialRecordRepository extends JpaRepository<FinancialRecord
             "GROUP BY YEAR(fr.date), MONTH(fr.date), fr.type " +
             "ORDER BY YEAR(fr.date), MONTH(fr.date)")
     List<Object[]> sumGroupByMonth(@Param("userId") Long userId);
-
-    // ==================== Recent Transactions ====================
 
     @Query("SELECT fr FROM FinancialRecord fr WHERE fr.deleted = false " +
             "AND (:userId IS NULL OR fr.user.id = :userId) " +

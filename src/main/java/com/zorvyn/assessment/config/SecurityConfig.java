@@ -36,26 +36,26 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Public endpoints
+
                         .requestMatchers("/api/auth/**").permitAll()
 
-                        // User management - ADMIN only
+
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
 
-                        // Financial records - role-based
+
                         .requestMatchers(HttpMethod.POST, "/api/transactions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/transactions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/transactions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/transactions/**")
                                 .hasAnyRole("ADMIN", "ANALYST", "VIEWER")
 
-                        // Dashboard - role-based
+
                         .requestMatchers("/api/dashboard/recent-transactions")
                                 .hasAnyRole("ADMIN", "ANALYST", "VIEWER")
                         .requestMatchers("/api/dashboard/**")
                                 .hasAnyRole("ADMIN", "ANALYST")
 
-                        // All other requests require authentication
+
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())

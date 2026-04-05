@@ -104,12 +104,7 @@ public class FinancialRecordService {
         financialRecordRepository.save(record);
     }
 
-    // ==================== Helper Methods ====================
 
-    /**
-     * Returns null for ADMIN (no ownership scoping), or the current user's ID
-     * for ANALYST/VIEWER (ownership-scoped queries).
-     */
     private Long getOwnershipScopedUserId() {
         if (isAdmin()) {
             return null;

@@ -56,7 +56,7 @@ public class DashboardService {
 
         List<Object[]> results = financialRecordRepository.sumGroupByMonth(userId);
 
-        // Group by year-month, then merge INCOME and EXPENSE
+
         Map<String, MonthlyTrend> trendMap = new LinkedHashMap<>();
 
         for (Object[] row : results) {
@@ -98,7 +98,7 @@ public class DashboardService {
                 .collect(Collectors.toList());
     }
 
-    // ==================== Helper Methods ====================
+
 
     private Long getOwnershipScopedUserId() {
         if (isAdmin()) {
